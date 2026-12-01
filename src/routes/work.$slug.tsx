@@ -6,6 +6,9 @@ import { AssetPlaceholder, StatusTag } from "@/components/site/Work";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { caseStudies, professionalProjects, type CaseStudy, type HandsFreeSection, type MobileAppPreview, type StepInsideSection } from "@/content/site";
 import { ProfessionalWork } from "@/components/site/Work";
+import figmaIcon from "@/assets/tools/figma.svg";
+import photoshopIcon from "@/assets/tools/ps.svg";
+import chatgptIcon from "@/assets/tools/ai.svg";
 
 export const Route = createFileRoute("/work/$slug")({
   loader: ({ params }) => {
@@ -42,15 +45,37 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
   );
 }
 
-function ArtifactImage({ label, src, caption, secondary = false }: { label: string; src?: string; caption?: string; secondary?: boolean }) {
+function ArtifactImage({
+  label,
+  src,
+  caption,
+  secondary = false,
+  imageClassName,
+  figureClassName,
+  buttonClassName,
+  captionClassName,
+}: {
+  label: string;
+  src?: string;
+  caption?: string;
+  secondary?: boolean;
+  imageClassName?: string;
+  figureClassName?: string;
+  buttonClassName?: string;
+  captionClassName?: string;
+}) {
   if (!src) return <AssetPlaceholder label={`${label} — image to add`} className={secondary ? "min-h-32" : undefined} />;
 
   return (
-    <figure className={secondary ? "opacity-85" : undefined}>
+    <figure className={[secondary ? "opacity-85" : "", figureClassName ?? ""].filter(Boolean).join(" ") || undefined}>
       <Dialog>
         <DialogTrigger asChild>
-          <button type="button" className="block w-full cursor-zoom-in text-left" aria-label={`Enlarge ${label}`}>
-            <img src={src} alt={label} className="mx-auto h-auto w-auto max-w-full rounded-lg border object-contain md:mx-0 md:w-full" />
+          <button
+            type="button"
+            className={["block w-full cursor-zoom-in text-left", buttonClassName ?? ""].filter(Boolean).join(" ")}
+            aria-label={`Enlarge ${label}`}
+          >
+            <img src={src} alt={label} className={imageClassName ?? "mx-auto h-auto w-auto max-w-full rounded-lg border object-contain md:mx-0 md:w-full"} />
           </button>
         </DialogTrigger>
         <DialogContent className="max-h-[95vh] max-w-[min(96vw,90rem)] overflow-auto p-4">
@@ -59,7 +84,7 @@ function ArtifactImage({ label, src, caption, secondary = false }: { label: stri
           <img src={src} alt={label} className="mx-auto h-auto max-h-[80vh] w-auto max-w-full object-contain md:mx-0 md:w-full" />
         </DialogContent>
       </Dialog>
-      {caption && <figcaption className="mt-3 text-sm leading-relaxed text-muted-foreground">{caption}</figcaption>}
+      {caption && <figcaption className={captionClassName ?? "mt-3 text-sm leading-relaxed text-muted-foreground"}>{caption}</figcaption>}
     </figure>
   );
 }
@@ -134,35 +159,79 @@ function LivePrototypePreview({ url, screenshot }: { url: string; screenshot: st
   );
 }
 
-function ConceptCard({ concept }: { concept: StepInsideSection["concepts"][number] }) {
-  const details = [
-    ["Concept summary", concept.summary],
-    ["Audience", concept.audience],
-    ["Intended impact", concept.impact],
-    ["Design language", concept.designLanguage],
-    ["Font and color", concept.fontAndColor],
-    ["Pros", concept.pros],
-    ["Considerations", concept.considerations],
-  ];
+function FigmaPrototypeFrame({
+  url,
+  title,
+  device,
+  className,
+  showHeader = true,
+}: {
+  url: string;
+  title: string;
+  device: "browser" | "plain" | "phone";
+  className?: string;
+  showHeader?: boolean;
+}) {
+  const embedUrl = `https://www.figma.com/embed?embed_host=share&url=${encodeURIComponent(url)}`;
 
   return (
-    <article className="border-t pt-5">
-      <h3 className="flex flex-wrap items-baseline gap-x-3 font-display text-3xl md:text-4xl">
-        {concept.title}
-        {concept.subtitle && <span className="font-sans text-sm font-medium leading-normal tracking-wide text-rose md:text-base">{concept.subtitle}</span>}
-      </h3>
-      <div className="mt-6">
-        <ArtifactImage label={`${concept.title} moodboard`} src={concept.image} />
-      </div>
-      <dl className="mt-7 space-y-4">
-        {details.map(([label, value]) => (
-          <div key={label} className="border-t pt-3">
-            <dt className="eyebrow text-rose">{label}</dt>
-            <dd className="mt-2 leading-relaxed text-charcoal">{value}</dd>
+    <section className={className ?? "mt-10 border-t pt-8"} aria-label={`${title} preview`}>
+      {showHeader && (
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h3 className="font-display text-3xl md:text-4xl">{title}</h3>
+            <p className="mt-2 text-sm text-muted-foreground">Scroll and interact with the Figma prototype here.</p>
           </div>
-        ))}
-      </dl>
-    </article>
+          <a
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="eyebrow inline-flex rounded-full border px-5 py-3 transition-colors hover:bg-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+          >
+            Open Prototype ↗
+          </a>
+        </div>
+      )}
+      {device === "browser" ? (
+        <div className="overflow-hidden rounded-xl border bg-background shadow-sm">
+          <div className="flex min-h-12 items-center gap-4 border-b px-4 py-3">
+            <span className="flex shrink-0 gap-1.5" aria-hidden="true">
+              <span className="h-2.5 w-2.5 rounded-full border bg-secondary" />
+              <span className="h-2.5 w-2.5 rounded-full border bg-secondary" />
+              <span className="h-2.5 w-2.5 rounded-full border bg-secondary" />
+            </span>
+            <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">Step Inside a Computer · Website prototype</span>
+          </div>
+          <iframe
+            src={embedUrl}
+            title={title}
+            loading="lazy"
+            allowFullScreen
+            className="block h-[min(74vh,58rem)] min-h-[34rem] w-full border-0"
+          />
+        </div>
+      ) : device === "phone" ? (
+        <div className="mx-auto aspect-[9/16] w-full max-w-[24rem] overflow-hidden rounded-xl border bg-background shadow-sm">
+          <iframe
+            src={embedUrl}
+            title={title}
+            loading="lazy"
+            allowFullScreen
+            className="block h-full w-full border-0"
+          />
+        </div>
+      ) : (
+        <div className="overflow-hidden rounded-xl border bg-background shadow-sm">
+          <iframe
+            src={embedUrl}
+            title={title}
+            loading="lazy"
+            allowFullScreen
+            className="block h-[min(74vh,58rem)] min-h-[34rem] w-full border-0"
+          />
+        </div>
+      )}
+    </section>
   );
 }
 
@@ -204,14 +273,6 @@ function AiExplorationCarousel({ slides }: { slides: StepInsideSection["aiExplor
         )}
       </div>
     </div>
-  );
-}
-
-function PrototypeAction({ url }: { url?: string }) {
-  return url ? (
-    <a href={url} target="_blank" rel="noreferrer" className="eyebrow inline-flex rounded-full bg-foreground px-5 py-3 text-background transition-opacity hover:opacity-80">Explore the Website Prototype</a>
-  ) : (
-    <button type="button" disabled className="eyebrow inline-flex cursor-not-allowed rounded-full bg-foreground px-5 py-3 text-background opacity-40" aria-label="Website prototype URL to be added">Explore the Website Prototype</button>
   );
 }
 
@@ -497,205 +558,382 @@ function HandsFreeCaseStudy({ p, data }: { p: CaseStudy; data: HandsFreeSection 
   );
 }
 
+const wayfindingCardLayouts = [
+  "lg:col-span-4 lg:row-span-6",
+  "lg:col-span-4 lg:row-span-3",
+  "lg:col-span-4 lg:row-span-3",
+  "lg:col-span-4 lg:row-span-3",
+  "lg:col-span-4 lg:row-span-6",
+  "lg:col-span-4 lg:row-span-3",
+  "lg:col-span-4 lg:row-span-6",
+];
+
+const appInteractionExamples = [
+  { screen: "Home", title: "Choose a level", caption: "Select a museum level to begin." },
+  { screen: "Inner Exhibits", title: "Browse exhibits", caption: "Choose a computer component to explore." },
+  { screen: "Part Purpose", title: "Understand the part", caption: "Read what the selected component does." },
+  { screen: "Error & Action", title: "Resolve an issue", caption: "Review the connection issue and complete the task." },
+  { screen: "Error Cleared", title: "Continue after success", caption: "See success feedback, then continue to another exhibit or home." },
+];
+
 function StepInsideCaseStudy({ p, data }: { p: CaseStudy; data: StepInsideSection }) {
+  const toolCards = [
+    { name: "Figma", description: "UX/UI design, wireframes, and interactive prototypes.", icon: figmaIcon, mark: "F" },
+    { name: "Adobe Photoshop", description: "Image editing and museum-context mockups.", icon: photoshopIcon, mark: "Ps" },
+    { name: "Adobe Illustrator", description: "Visual assets, graphics, and design elements.", icon: undefined, mark: "Ai" },
+    { name: "ChatGPT Image Generation", description: "Visual concept and hero-image exploration.", icon: chatgptIcon, mark: "AI" },
+  ];
+
   return (
     <>
       <section className="mt-20 border-y py-6" aria-label="Case study sections">
         <p className="eyebrow text-rose">Explore the process</p>
         <nav className="mt-4 flex flex-wrap gap-x-6 gap-y-3" aria-label="Case study phases">
           {[
-            ["phase-01", "01 Concept & branding"],
-            ["phase-02", "02 AI exploration"],
-            ["phase-03", "03 Museum website"],
-            ["phase-04", "04 App experience"],
-            ["phase-05", "05 Physical wayfinding"],
+            ["phase-01", "01 Overview"],
+            ["phase-02", "02 Tools"],
+            ["phase-03", "03 Wireframes"],
+            ["phase-04", "04 Wayfinding, UI & elements"],
+            ["phase-05", "05 Final website"],
+            ["phase-06", "06 Final app"],
+            ["phase-07", "07 Interactive product"],
+            ["phase-08", "08 Creation process"],
           ].map(([id, label]) => <a key={id} className="eyebrow link-underline pb-1" href={`#${id}`}>{label}</a>)}
         </nav>
       </section>
 
-      <section className="mt-24 border-t pt-8" aria-labelledby="persona-title">
-        <span className="eyebrow text-rose">Audience & persona</span>
-        <h2 id="persona-title" className="font-display mt-3 text-4xl md:text-6xl">The Johnson family</h2>
-        <p className="mt-5 max-w-3xl leading-relaxed text-charcoal">
-          This is the project persona, not a claim of verified user research. The available persona details describe a Cincinnati family of four.
-        </p>
-        <p className="mt-5 inline-flex items-center gap-2 rounded-full border border-rose/30 bg-blush/40 px-4 py-2 text-sm text-charcoal">
-          <span className="eyebrow text-rose">Home</span>
-          <span>{data.persona.location}</span>
-        </p>
-        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <StepSection number="01" title="PROJECT OVERVIEW" id="phase-01">
+        <div className="grid gap-8 md:grid-cols-[1fr_2fr]">
+          <h3 className="eyebrow text-rose">Purpose</h3>
+          <div className="space-y-3 text-charcoal">
+            <p className="text-lg leading-relaxed">{p.problem}</p>
+            <p className="leading-relaxed">{p.goals}</p>
+          </div>
+        </div>
+        <dl className="mt-8 grid gap-x-6 gap-y-4 border-y py-5 sm:grid-cols-4">
+          {[["Type", "Experience design concept"], ["Course", "Intermediate Interaction Design"], ["Year", "2026"], ["Role", p.role]].map(([label, value]) => (
+            <div key={label}><dt className="eyebrow text-muted-foreground">{label}</dt><dd className="mt-1 text-sm text-charcoal">{value}</dd></div>
+          ))}
+        </dl>
+        <div className="mt-12 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <span className="eyebrow text-rose">Audience</span>
+            <h3 className="font-display mt-2 text-3xl md:text-4xl">The Johnson family</h3>
+          </div>
+          <p className="max-w-xl text-sm leading-relaxed text-muted-foreground">
+            A project persona, not verified user research; a Cincinnati family with varied ages and interests.
+          </p>
+        </div>
+        <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {data.persona.family.map((person) => (
-            <article key={person.name} className="rounded-lg border border-rose/30 bg-blush/50 p-6 md:p-7">
-              <span className="eyebrow text-rose">Family member</span>
-              <h3 className="font-display mt-3 text-2xl md:text-3xl">{person.name}</h3>
-              <p className="mt-2 text-sm font-medium text-muted-foreground">Age {person.age}</p>
-              <div className="mt-5 border-t pt-4">
-                <p className="leading-relaxed text-charcoal">{person.description}</p>
-              </div>
+            <article key={person.name} className="rounded-lg border bg-card p-4">
+              <h4 className="font-display text-xl">{person.name}</h4>
+              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">Age {person.age} · {person.description}</p>
             </article>
           ))}
         </div>
-        <div className="mt-8 grid gap-5 lg:grid-cols-2">
-          <article className="rounded-lg border bg-card p-5 md:p-6">
-            <h3 className="eyebrow text-rose">Before, during & after the visit</h3>
-            <div className="mt-4 space-y-4">
-              {data.persona.visitJourney.map((phase) => (
-                <div key={phase.phase}>
-                  <h4 className="text-sm font-semibold text-foreground">{phase.phase}</h4>
-                  <ul className="mt-1 space-y-1 text-sm leading-relaxed text-charcoal">
-                    {phase.details.map((detail) => <li key={detail}>— {detail}</li>)}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          </article>
-          <article className="rounded-lg border bg-card p-5 md:p-6">
-            <h3 className="eyebrow text-rose">Preferences & expectations</h3>
-            <div className="mt-4 space-y-4">
-              {data.persona.preferences.map((group) => (
-                <div key={group.category}>
-                  <h4 className="text-sm font-semibold text-foreground">{group.category}</h4>
-                  <ul className="mt-1 space-y-1 text-sm leading-relaxed text-charcoal">
-                    {group.details.map((detail) => <li key={detail}>— {detail}</li>)}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          </article>
-          <article className="rounded-lg border bg-card p-5 md:p-6">
-            <h3 className="eyebrow text-rose">Challenges & pain points</h3>
-            <ul className="mt-4 space-y-2 text-sm leading-relaxed text-charcoal">
-              {data.persona.challenges.map((detail) => <li key={detail}>— {detail}</li>)}
-            </ul>
-          </article>
-          <article className="rounded-lg border bg-card p-5 md:p-6">
-            <h3 className="eyebrow text-rose">Goals & motivations</h3>
-            <ul className="mt-4 space-y-2 text-sm leading-relaxed text-charcoal">
-              {data.persona.goalsAndMotivations.map((detail) => <li key={detail}>— {detail}</li>)}
-            </ul>
-          </article>
-          <article className="rounded-lg border bg-card p-5 md:p-6 lg:col-span-2">
-            <h3 className="eyebrow text-rose">Context & family dynamics</h3>
-            <dl className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {data.persona.context.map((item) => (
-                <div key={item.category}>
-                  <dt className="text-sm font-semibold capitalize text-foreground">{item.category}</dt>
-                  <dd className="mt-1 text-sm leading-relaxed text-charcoal">{item.detail}</dd>
-                </div>
-              ))}
-            </dl>
-          </article>
+        <div className="mt-8 grid gap-4 md:grid-cols-3">
+          {data.persona.visitJourney.map((phase) => (
+            <article key={phase.phase} className="border-t pt-4">
+              <h4 className="eyebrow text-rose">{phase.phase} the visit</h4>
+              <ul className="mt-3 space-y-2 text-sm leading-relaxed text-charcoal">
+                {phase.details.slice(0, 2).map((detail) => <li key={detail}>— {detail}</li>)}
+              </ul>
+            </article>
+          ))}
         </div>
-      </section>
+      </StepSection>
 
-      <StepSection number="01" title="Concept & branding" id="phase-01">
-        <p className="max-w-3xl leading-relaxed text-charcoal">
-          The two visual directions explore different emotional tones and ways to make the computer’s inner workings approachable. Their moodboards and design rationale are presented side by side for comparison.
-        </p>
-        <div className="mt-10 grid gap-12 md:grid-cols-2">
-          {data.concepts.map((concept) => <ConceptCard key={concept.title} concept={concept} />)}
+      <StepSection number="02" title="PROGRAMS & TOOLS USED" id="phase-02">
+        <div className="grid gap-px overflow-hidden rounded-lg border bg-border sm:grid-cols-2 lg:grid-cols-4">
+          {toolCards.map(({ name, description, icon, mark }) => (
+            <article key={name} className="bg-background p-5">
+              <div className="flex h-9 w-9 items-center justify-center rounded-md border bg-card">
+                {icon ? <img src={icon} alt="" className="h-6 w-6 object-contain" /> : <span className="font-display text-sm">{mark}</span>}
+              </div>
+              <h3 className="font-display mt-4 text-xl">{name}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-charcoal">{description}</p>
+            </article>
+          ))}
         </div>
-        <div className="mt-16 border-t pt-8">
-          <span className="eyebrow text-rose">Exhibit visitor progression</span>
-          <h3 className="font-display mt-3 text-3xl md:text-4xl">Level 1 and Level 2 walkthroughs</h3>
-          <p className="mt-4 max-w-3xl leading-relaxed text-charcoal">
-            These annotated maps show the proposed physical exhibit journey. The concept describes visitors completing computer-component tasks, clearing associated errors when successful, progressing between levels, and reaching a final large-screen interaction after all ten errors are cleared.
+      </StepSection>
+
+      <StepSection number="03" title="WIREFRAMES & INFORMATION ARCHITECTURE" id="phase-03">
+        <div className="border-t pt-6">
+          <span className="eyebrow text-rose">Website</span>
+          <div className="mt-5">
+            <h3 className="font-display mb-4 text-2xl md:text-3xl">Sitemap</h3>
+            <ArtifactImage label="Website sitemap" src={data.informationArchitecture.sitemap} caption="Information architecture for the exhibit website and visitor journey." />
+          </div>
+          <div className="mt-8">
+            <h3 className="font-display mb-4 text-2xl md:text-3xl">Low-fidelity wireframes</h3>
+            <AssetGrid assets={data.lowFidelity.map((screen) => ({ ...screen, label: `${screen.label} page`, caption: `${screen.label} page wireframe.` }))} columns="sm:grid-cols-2 lg:grid-cols-3" />
+          </div>
+          <details className="mt-8 border-t pt-4">
+            <summary className="eyebrow cursor-pointer text-rose">Open annotated wireframe views</summary>
+            <div className="mt-5 grid gap-8 md:grid-cols-2">
+              <ArtifactImage label="Annotated low-fidelity website wireframes" src={data.lowFidelityOverview} caption="Annotation view of the low-fidelity page layouts." />
+              <ArtifactImage label="Annotated high-fidelity website wireframes" src={data.highFidelityOverview} caption="Annotation view of the high-fidelity page layouts." />
+            </div>
+          </details>
+          <div className="mt-8 rounded-lg border bg-card p-5">
+            <h3 className="font-display text-2xl">High-fidelity wireframes</h3>
+            <p className="mt-2 text-sm leading-relaxed text-charcoal">
+              The home, about, and ticketing high-fidelity designs are shown once in <a className="link-underline text-rose" href="#phase-05">Section 05 — Final Website</a>.
+            </p>
+          </div>
+        </div>
+        <div className="mt-12 border-t pt-6">
+          <span className="eyebrow text-rose">Mobile app</span>
+          <h3 className="font-display mt-3 text-2xl md:text-3xl">App workflow wireframes</h3>
+          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted-foreground">
+            These screen studies show the visitor flow from choosing an exhibit through task feedback.
           </p>
-          <div className="mt-8 grid gap-12 md:grid-cols-2">
-            {data.walkthroughs.map((walkthrough) => (
-              <article key={walkthrough.title}>
-                <h4 className="font-display mb-5 text-2xl md:text-3xl">{walkthrough.title}</h4>
-                <ArtifactImage label={walkthrough.title} src={walkthrough.image} caption={walkthrough.caption} />
-              </article>
+          <div className="mt-5 grid gap-5 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
+            {data.appScreens.map((screen) => (
+              <ArtifactImage
+                key={screen.label}
+                label={`${screen.label} app wireframe`}
+                src={screen.image}
+                caption={screen.caption}
+                imageClassName="mx-auto h-72 w-full rounded-lg border bg-card object-contain"
+              />
             ))}
           </div>
         </div>
       </StepSection>
 
-      <StepSection number="02" title="AI exploration" id="phase-02">
-        <p className="text-lg leading-relaxed text-charcoal">
-          AI image generation was explored as a way to develop hero imagery for the exhibit website. The images below are image-only explorations and do not include text; each platform’s result and evaluation stay paired as you move through the carousel.
-        </p>
-        <div className="mt-10">
-          <AiExplorationCarousel slides={data.aiExplorations} />
+      <StepSection number="04" title="WAYFINDING, UI & DESIGN ELEMENTS" id="phase-04">
+        <div className="border-t pt-6">
+          <span className="eyebrow text-rose">A · Visual identity</span>
+          <div className="mt-5 grid gap-8 md:grid-cols-2">
+            <article>
+              <h3 className="font-display text-2xl">Typography</h3>
+              <p className="mt-2 text-sm leading-relaxed text-charcoal">
+                The futuristic direction pairs Architype Ballmer’s digital character with Tomorrow for supporting text, as documented in the concept notes.
+              </p>
+            </article>
+            <article>
+              <h3 className="font-display text-2xl">Colour & graphics</h3>
+              <p className="mt-2 text-sm leading-relaxed text-charcoal">
+                Two blues anchor the applied visual identity, paired with circuit-board patterns and component-inspired graphics.
+              </p>
+              <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4" aria-label="Project color palette">
+                <div className="overflow-hidden rounded-md border">
+                  <span className="block h-16 bg-[#071426]" />
+                  <code className="block px-3 py-2 text-sm">#071426</code>
+                </div>
+                <div className="overflow-hidden rounded-md border">
+                  <span className="block h-16 bg-[#1677FF]" />
+                  <code className="block px-3 py-2 text-sm">#1677FF</code>
+                </div>
+                <div className="overflow-hidden rounded-md border">
+                  <span className="block h-16 bg-[#DCEBFF]" />
+                  <code className="block px-3 py-2 text-sm">#DCEBFF</code>
+                </div>
+                <div className="overflow-hidden rounded-md border">
+                  <span className="block h-16 border-b bg-[#FFFFFF]" />
+                  <code className="block px-3 py-2 text-sm">#FFFFFF</code>
+                </div>
+              </div>
+            </article>
+          </div>
         </div>
-      </StepSection>
-
-      <StepSection number="03" title="Museum website redesign" id="phase-03">
-        <p className="max-w-3xl leading-relaxed text-charcoal">
-          The website direction begins with Cincinnati Museum Center’s existing branding and logo, then develops a dedicated digital experience for the proposed exhibit.
-        </p>
-        <div className="mt-12">
-          <h3 className="font-display mb-6 text-3xl md:text-4xl">Website hero prototypes</h3>
-          <p className="mb-8 max-w-3xl text-sm leading-relaxed text-muted-foreground">
-            Three distinct prototype artifacts explore the hero. They draw on two generated source images, with one source image reused in two prototypes.
+        <div className="mt-10 border-t pt-6">
+          <span className="eyebrow text-rose">B · Digital UI</span>
+          <div className="mt-5 grid gap-5 md:grid-cols-2">
+            <article className="rounded-lg border bg-card p-5">
+              <h3 className="font-display text-2xl">Website</h3>
+              <p className="mt-2 text-sm leading-relaxed text-charcoal">
+                The shared header, ticketing calls to action, and blue exhibit imagery carry a consistent visual language across pages. See the screens once in <a className="link-underline text-rose" href="#phase-05">Section 05</a>.
+              </p>
+            </article>
+            <article className="rounded-lg border bg-card p-5">
+              <h3 className="font-display text-2xl">Mobile app</h3>
+              <p className="mt-2 text-sm leading-relaxed text-charcoal">
+                The app screens carry the same blue, circuit-led identity into level selection and task feedback. See the wireframes in <a className="link-underline text-rose" href="#phase-03">Section 03</a>, the prototype in <a className="link-underline text-rose" href="#phase-06">Section 06</a>, and the flow in <a className="link-underline text-rose" href="#phase-07">Section 07</a>.
+              </p>
+            </article>
+          </div>
+        </div>
+        <div className="mt-10 border-t pt-6">
+          <span className="eyebrow text-rose">C · Physical wayfinding</span>
+          <h3 className="font-display mt-3 text-3xl md:text-4xl">Signage in the museum</h3>
+          <p className="mt-3 max-w-3xl text-sm leading-relaxed text-charcoal">
+            Photoshop mockups place the exhibit identity at arrival, junctions, and inside the museum so visitors can orient themselves and follow the two-level experience.
           </p>
-          <AssetGrid assets={data.heroPrototypes.map((asset, index) => ({ ...asset, label: `Hero prototype ${index + 1}` }))} />
-        </div>
-        <div className="mt-16 border-t pt-8">
-          <h3 className="font-display mb-6 text-3xl md:text-4xl">Website structure & information architecture</h3>
-          <p className="mb-8 max-w-3xl leading-relaxed text-charcoal">{data.informationArchitecture.sitemapCaption}</p>
-          <ArtifactImage label="Website sitemap" src={data.informationArchitecture.sitemap} />
-          <div className="mt-12">
-            <ArtifactImage label="Early website structure sketch" src={data.informationArchitecture.wireframe} secondary />
+          <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-12 lg:auto-rows-[5rem] lg:grid-flow-dense">
+            {data.wayfinding.map((asset, index) => (
+              <ArtifactImage
+                key={asset.label}
+                label={asset.label}
+                src={asset.image}
+                caption={asset.caption}
+                figureClassName={`flex h-full min-h-64 flex-col overflow-hidden rounded-lg border bg-card ${wayfindingCardLayouts[index] ?? "lg:col-span-4 lg:row-span-3"}`}
+                buttonClassName="flex min-h-0 flex-1"
+                imageClassName="block h-full w-full object-cover"
+                captionClassName="mt-0 shrink-0 px-4 py-3 text-sm leading-relaxed text-charcoal"
+              />
+            ))}
           </div>
-        </div>
-        <div className="mt-16 border-t pt-8">
-          <h3 className="font-display mb-8 text-3xl md:text-4xl">Low-fidelity wireframes</h3>
-          <AssetGrid assets={data.lowFidelity} />
-        </div>
-        <div className="mt-16 border-t pt-8">
-          <h3 className="font-display mb-8 text-3xl md:text-4xl">High-fidelity wireframes</h3>
-          <AssetGrid assets={data.highFidelity} />
-        </div>
-        <div className="mt-16 border-t pt-8">
-          <h3 className="font-display mb-3 text-3xl md:text-4xl">Annotated wireframes</h3>
-          <p className="mb-8 text-sm leading-relaxed text-muted-foreground">Combined annotated overviews for reference. Select either image to view it larger.</p>
-          <div className="grid items-start gap-8 md:grid-cols-2">
-            <ArtifactImage label="Annotated low-fidelity wireframe overview" src={data.lowFidelityOverview} caption="Low-fidelity annotated overview" secondary />
-            <ArtifactImage label="Annotated high-fidelity wireframe overview" src={data.highFidelityOverview} caption="High-fidelity annotated overview" secondary />
-          </div>
-        </div>
-        <div className="mt-16 border-t pt-8">
-          <h3 className="font-display mb-6 text-3xl md:text-4xl">Interactive website prototype</h3>
-          <AssetPlaceholder label="Website prototype preview — image to add" className="min-h-64" />
-          <div className="mt-6 flex flex-wrap items-center gap-4">
-            <PrototypeAction url={data.prototypeUrl} />
-            {!data.prototypeUrl && <span className="text-sm text-muted-foreground">Add the actual Figma prototype URL to enable this link.</span>}
+          <div className="mt-8 grid gap-5 border-t pt-8 md:grid-cols-2">
+            {data.walkthroughs.map((walkthrough) => (
+              <ArtifactImage
+                key={walkthrough.title}
+                label={walkthrough.title}
+                src={walkthrough.image}
+                caption={walkthrough.caption}
+                imageClassName="block aspect-video w-full rounded-lg border object-cover"
+              />
+            ))}
           </div>
         </div>
       </StepSection>
 
-      <StepSection number="04" title="Mobile app experience & gamification" id="phase-04">
-        <div className="grid gap-8 md:grid-cols-[1fr_2fr]">
-          <div className="space-y-8">
-            <div>
-              <h3 className="eyebrow text-rose">App experience overview</h3>
-              <p className="mt-3 leading-relaxed text-charcoal">The documented app artifact is the workflow diagram below. No additional app screens, interaction mockups, or gamification visuals were found in the project assets, so those are not presented as completed deliverables.</p>
-            </div>
-            <div className="border-t pt-6">
-              <h3 className="eyebrow text-rose">User flow & navigation</h3>
-              <p className="mt-3 leading-relaxed text-charcoal">{data.informationArchitecture.workflowCaption}</p>
-            </div>
-          </div>
-          <div className="md:flex md:justify-center">
-            <div className="h-fit w-full md:max-w-[82%]">
-              <ArtifactImage label="Museum app workflow" src={data.informationArchitecture.workflow} caption="The existing workflow diagram is shown at its full aspect ratio; select it to enlarge." />
-            </div>
-          </div>
-        </div>
-      </StepSection>
-
-      <StepSection number="05" title="Physical wayfinding" id="phase-05">
+      <StepSection number="05" title="FINAL WEBSITE" id="phase-05">
         <p className="max-w-3xl leading-relaxed text-charcoal">
-          Physical wayfinding would connect the digital experience to the museum environment. No completed signage, room markers, directional signs, banners, floor decals, or physical mockups were found in the current project files.
+          The website introduces the exhibition, explains its two levels, and supports ticket planning.
         </p>
-        <div className="mt-8">
-          <AssetPlaceholder label="Physical wayfinding and signage concepts — project visuals to add" className="min-h-40" />
+        <div className="mt-8 grid items-start gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {data.highFidelity.map((screen, index) => (
+            <div key={screen.label}>
+              <ArtifactImage label={`${screen.label} final website screen`} src={screen.image} caption={`${screen.label} page`} />
+            </div>
+          ))}
+        </div>
+        {data.prototypeUrl && (
+          <FigmaPrototypeFrame url={data.prototypeUrl} title="Interactive website prototype" device="browser" />
+        )}
+      </StepSection>
+
+      <section id="phase-06" className="mt-24 scroll-mt-28 border-t pt-8">
+        <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(18rem,0.85fr)]">
+          <div>
+            <div className="mb-8">
+              <span className="eyebrow text-rose">06</span>
+              <h2 className="font-display mt-3 text-4xl md:text-6xl">FINAL MOBILE APP</h2>
+            </div>
+            <p className="max-w-3xl leading-relaxed text-charcoal">
+              The app extends the exhibit with a guided, screen-based route through computer components and activities.
+            </p>
+            {data.appPrototypeUrl && (
+              <div className="mt-6">
+                <h3 className="font-display text-xl md:text-2xl">Mobile app prototype</h3>
+                <p className="mt-1 text-sm text-muted-foreground">Scroll and interact with the Figma prototype here.</p>
+                <a
+                  href={data.appPrototypeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="eyebrow mt-4 inline-flex rounded-full border px-5 py-3 transition-colors hover:bg-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+                >
+                  Open Prototype ↗
+                </a>
+              </div>
+            )}
+            <div className="mt-7 grid gap-x-6 gap-y-7 sm:grid-cols-2">
+              {["Choose an exhibit level", "Explore computer components", "Track task completion", "Unlock screen control on completion"].map((feature, index) => (
+                <article key={feature} className="border-t pt-4">
+                  <span className="eyebrow text-rose">0{index + 1}</span>
+                  <h3 className="font-display mt-3 text-xl leading-snug">{feature}</h3>
+                </article>
+              ))}
+            </div>
+          </div>
+          {data.appPrototypeUrl && (
+            <FigmaPrototypeFrame
+              url={data.appPrototypeUrl}
+              title="Mobile app prototype"
+              device="phone"
+              className="min-w-0"
+              showHeader={false}
+            />
+          )}
+        </div>
+      </section>
+
+      <StepSection number="07" title="APP AS AN INTERACTIVE PRODUCT" id="phase-07">
+        <p className="max-w-3xl leading-relaxed text-charcoal">
+          {data.informationArchitecture.workflowCaption}
+        </p>
+        <div className="mt-6">
+          <ArtifactImage label="High-fidelity museum app workflow" src={data.informationArchitecture.workflow} caption="Detailed screen states, visitor paths, and the final screen-control reward." />
+        </div>
+        {data.informationArchitecture.lowFidelityWorkflow && (
+          <details className="mt-6 border-t pt-4">
+            <summary className="eyebrow cursor-pointer text-rose">View the low-fidelity workflow</summary>
+            <div className="mt-5">
+              <ArtifactImage label="Low-fidelity museum app workflow" src={data.informationArchitecture.lowFidelityWorkflow} caption="Earlier flow study showing the same exhibit-to-completion journey." />
+            </div>
+          </details>
+          )}
+        <div className="mt-8 grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+          {appInteractionExamples.map((interaction) => (
+            <article key={interaction.screen} className="flex min-w-0 flex-col border-t pt-4">
+              <ArtifactImage
+                label={`${interaction.screen} app interaction`}
+                src={data.appScreens.find((screen) => screen.label === interaction.screen)?.image}
+                caption={interaction.caption}
+                imageClassName="mx-auto h-64 w-full rounded-lg border bg-card object-contain"
+                captionClassName="mt-3 min-h-12 text-sm leading-relaxed text-muted-foreground"
+              />
+              <h3 className="font-display mt-4 min-h-14 text-xl leading-tight">{interaction.title}</h3>
+            </article>
+          ))}
+        </div>
+        <div className="mt-8 rounded-lg border bg-card p-5">
+          <p className="text-sm leading-relaxed text-charcoal">
+            The app is designed to accompany the physical exhibition: digital task prompts guide visitors through the exhibit journey, while signage and floor maps orient them in the museum.
+          </p>
         </div>
       </StepSection>
 
-      <div className="mt-20"><Row label="Outcome & next steps">{p.reflection}</Row></div>
+      <StepSection number="08" title="MOODBOARD & CREATION PROCESS" id="phase-08">
+        <div className="border-t pt-6">
+          <span className="eyebrow text-rose">A · Original inspiration</span>
+          <div className="mt-5 grid gap-8 md:grid-cols-2">
+            {data.concepts.map((concept) => (
+              <article key={concept.title}>
+                <div className="mb-3">
+                  <h3 className="font-display text-2xl">{concept.title}</h3>
+                  <p className="text-sm text-muted-foreground">{concept.subtitle}</p>
+                </div>
+                <ArtifactImage label={`${concept.title} moodboard`} src={concept.image} caption={concept.summary} />
+              </article>
+            ))}
+          </div>
+          <p className="mt-5 max-w-3xl text-sm leading-relaxed text-charcoal">{data.conceptComparison}</p>
+        </div>
+        <div className="mt-10 border-t pt-6">
+          <span className="eyebrow text-rose">B · Experimentation</span>
+          <h3 className="font-display mt-2 text-2xl md:text-3xl">AI-generated hero explorations</h3>
+          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-charcoal">
+            I explored generated imagery as a starting point for the exhibit website’s hero direction.
+          </p>
+          <div className="mt-5"><AiExplorationCarousel slides={data.aiExplorations.filter((slide, index) => index === 0 || data.aiExplorations[index - 1]?.platform !== slide.platform)} /></div>
+          <div className="mt-8">
+            <h4 className="font-display mb-4 text-xl">Hero layout studies</h4>
+            <AssetGrid assets={data.heroPrototypes.map((asset, index) => ({ ...asset, label: `Hero study ${index + 1}` }))} />
+          </div>
+        </div>
+        <div className="mt-10 border-t pt-6">
+          <span className="eyebrow text-rose">C · Design development</span>
+          <div className="mt-4 grid gap-6 md:grid-cols-2">
+            {data.designDevelopment.map((item) => (
+              <article key={item.title} className="border-t pt-4">
+                <h3 className="font-display text-xl">{item.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-charcoal">{item.description}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+        <div className="mt-10 border-t pt-6">
+          <span className="eyebrow text-rose">D · Reflection</span>
+          <div className="mt-3 max-w-3xl leading-relaxed text-charcoal">
+            <h3 className="font-display text-xl">{data.reflectionTitle}</h3>
+            {p.reflection.split("\n\n").map((paragraph, index) => <p key={index}>{paragraph}</p>)}
+          </div>
+        </div>
+      </StepSection>
     </>
   );
 }
@@ -716,9 +954,11 @@ function CaseStudyPage() {
               </div>
               <h1 className={`font-display animate-rise mt-5 break-words text-4xl md:text-7xl ${p.mobileAppPreview ? "max-w-none" : "max-w-3xl"}`}>{p.title}</h1>
               <p className={`mt-6 text-xl leading-relaxed text-charcoal ${p.mobileAppPreview ? "max-w-none" : "max-w-2xl"}`}>{p.summary}</p>
-              <dl className="mt-8 grid gap-x-6 gap-y-5 border-y py-6 sm:grid-cols-3">
-                {p.facts.map((f) => <div key={f.k}><dt className="eyebrow text-muted-foreground">{f.k}</dt><dd className="mt-1 text-sm text-charcoal">{f.v}</dd></div>)}
-              </dl>
+              {!p.stepInside && (
+                <dl className="mt-8 grid gap-x-6 gap-y-5 border-y py-6 sm:grid-cols-3">
+                  {p.facts.map((f) => <div key={f.k}><dt className="eyebrow text-muted-foreground">{f.k}</dt><dd className="mt-1 text-sm text-charcoal">{f.v}</dd></div>)}
+                </dl>
+              )}
             </div>
             <div>
               {p.mobileAppPreview ? (

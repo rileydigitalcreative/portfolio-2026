@@ -102,7 +102,8 @@ import highfiAbout from "@/assets/case-studies/step-inside-a-computer/highfi-abo
 import highfiTicketing from "@/assets/case-studies/step-inside-a-computer/highfi-ticketing.png";
 import walkthroughLevel1 from "@/assets/case-studies/step-inside-a-computer/walkthrough-level-1.jpg";
 import walkthroughLevel2 from "@/assets/case-studies/step-inside-a-computer/walkthrough-level-2.jpg";
-import appWorkflow from "@/assets/case-studies/step-inside-a-computer/app-workflow.jpg";
+import appWorkflowLowFidelity from "@/assets/case-studies/step-inside-a-computer/app workflows/Lofi Workflow.png";
+import appWorkflowHighFidelity from "@/assets/case-studies/step-inside-a-computer/app workflows/hifi workflow.png";
 import siteMap from "@/assets/case-studies/step-inside-a-computer/site-map.jpg";
 import heroPrototypeOne from "@/assets/case-studies/step-inside-a-computer/hero-image-ideas/Hero1.jpg";
 import heroPrototypeTwo from "@/assets/case-studies/step-inside-a-computer/hero-image-ideas/Hero2.jpg";
@@ -114,6 +115,18 @@ import geminiImageTwo from "@/assets/case-studies/step-inside-a-computer/ai-jour
 import geminiImageThree from "@/assets/case-studies/step-inside-a-computer/ai-journey-images/gemini3.jpeg";
 import dremniaImageOne from "@/assets/case-studies/step-inside-a-computer/ai-journey-images/dremnia1.jpeg";
 import dremniaImageTwo from "@/assets/case-studies/step-inside-a-computer/ai-journey-images/dremnia2.jpeg";
+import elevatorSign from "@/assets/case-studies/step-inside-a-computer/wayfinding signage/Elevator Sign.jpg";
+import cornerSign from "@/assets/case-studies/step-inside-a-computer/wayfinding signage/corner sign.jpg";
+import exhibitPoster from "@/assets/case-studies/step-inside-a-computer/wayfinding signage/exhibit poster.jpg";
+import litExhibitSign from "@/assets/case-studies/step-inside-a-computer/wayfinding signage/lit exhibit sign.jpg";
+import outdoorAFrame from "@/assets/case-studies/step-inside-a-computer/wayfinding signage/outdoor Aframe.jpg";
+import overhangSign from "@/assets/case-studies/step-inside-a-computer/wayfinding signage/overhang sign.jpg";
+import posterOnSteps from "@/assets/case-studies/step-inside-a-computer/wayfinding signage/poster on steps.jpg";
+import appHome from "@/assets/case-studies/step-inside-a-computer/app wireframes/Home.png";
+import appInnerExhibits from "@/assets/case-studies/step-inside-a-computer/app wireframes/Inner Exhibits.png";
+import appPartPurpose from "@/assets/case-studies/step-inside-a-computer/app wireframes/Part Purpose.png";
+import appErrorAction from "@/assets/case-studies/step-inside-a-computer/app wireframes/Error & Action.png";
+import appErrorCleared from "@/assets/case-studies/step-inside-a-computer/app wireframes/Error Cleared.png";
 import recipeMockupOne from "@/assets/case-studies/hands-free-recipe/Mockup1.png";
 import recipeMockupTwo from "@/assets/case-studies/hands-free-recipe/Mockup2.png";
 import recipeInstructionsInterface from "@/assets/case-studies/hands-free-recipe/recipe-instructions-interface.png";
@@ -181,12 +194,16 @@ export type StepInsideSection = {
     context: { category: string; detail: string }[];
   };
   concepts: Concept[];
+  conceptComparison: string;
+  designDevelopment: { title: string; description: string }[];
+  reflectionTitle: string;
   walkthroughs: { title: string; image: string; caption: string }[];
   aiExplorations: { platform: string; image?: string; evaluation: string }[];
   heroPrototypes: { label: string; image?: string; caption?: string }[];
   informationArchitecture: {
     sitemap: string;
     workflow: string;
+    lowFidelityWorkflow?: string;
     wireframe?: string;
     sitemapCaption: string;
     workflowCaption: string;
@@ -195,7 +212,10 @@ export type StepInsideSection = {
   lowFidelityOverview?: string;
   highFidelity: { label: string; image?: string; caption?: string }[];
   highFidelityOverview?: string;
+  appScreens: { label: string; image: string; caption: string }[];
   prototypeUrl?: string;
+  appPrototypeUrl?: string;
+  wayfinding: { label: string; image: string; caption: string }[];
 };
 
 export type HandsFreeSection = {
@@ -267,11 +287,11 @@ export const caseStudies: CaseStudy[] = [
     facts: [{ k: "Type", v: "Experience design concept" }, { k: "Course", v: "Intermediate Interaction Design" }, { k: "Year", v: "2026" }],
     heroImage,
     cardImage: chatgptImageOne,
-    problem: `${TBA} — the challenge of explaining a complex, invisible system in a way that feels approachable and engaging.`,
-    goals: `${TBA} — project goals and intended audience.`,
-    role: TBA,
+    problem: "How might the normally hidden internal workings of a computer be explained through an engaging, accessible museum experience?",
+    goals: "I created a cohesive visitor journey that introduces computer concepts through physical exploration, a museum website, an interactive mobile app, wayfinding, and gamified exhibit activities.",
+    role: "Individual experience-design role",
     contributions: ["Concept moodboard", "Low- and high-fidelity wireframes in Figma", "App workflow", "Sitemap and information architecture"],
-    tools: ["Figma, Canva"],
+    tools: ["Figma", "Adobe Photoshop", "Adobe Illustrator", "ChatGPT Image Generation"],
     chapterLabel: "From concept to interface",
     stepInside: {
       persona: {
@@ -357,13 +377,13 @@ export const caseStudies: CaseStudy[] = [
       concepts: [
         {
           title: "Concept One",
-          subtitle: "Futuristic, Immersive, Intruiging",
+          subtitle: "Futuristic, Immersive, Intriguing",
           summary: "A guided exhibit experience that introduces how a computer works through a physical, visitor-led journey.",
-          audience: "Families with older childrren, teens, and adults who are interested in technology and understanding how computers work.",
+          audience: "Families with older children, teens, and adults who are interested in technology and understanding how computers work.",
           impact: "Visitors should leave with a new understanding of a previously hidden world inside their computer and how they are connected to it.",
           designLanguage: "The design language is dark, structured, and technology-based. The code, grids, and circuits create a complex digital system.",
           fontAndColor: "Architype Ballmer is used for its digital character, while Tomorrow is used as the secondary font for a clean, legible look. The range of blues in the palette simulates technology, and the black creates mystery.",
-          pros: "Futuristic and immersive, appeals to visitors interested in technology, and it creates a shopisticaed experience.",
+          pros: "Futuristic and immersive, appeals to visitors interested in technology, and creates a sophisticated experience.",
           considerations: "Could feel intimidating, dark and technical imagery may be less appealing to children, and dark spaces can be harder to see (accessibility).",
           image: conceptMoodboard,
         },
@@ -380,6 +400,18 @@ export const caseStudies: CaseStudy[] = [
           image: conceptMoodboardTwo,
         },
       ],
+      conceptComparison: "The moodboards contrast a dark, futuristic direction with a vibrant retro alternative.",
+      designDevelopment: [
+        {
+          title: "Exploring the Concepts",
+          description: "The design process began with two contrasting visual concepts. After comparing both directions, I selected the one that best suited the exhibition and developed it into the foundation for the wider project.",
+        },
+        {
+          title: "Developing the Visual Identity",
+          description: "I experimented with colour, typography, and layout to create a consistent visual identity across the exhibition, website, and mobile app. I refined spacing, alignment, and element placement until the experience felt cohesive and intentional.",
+        },
+      ],
+      reflectionTitle: "Prototyping and Refinement",
       walkthroughs: [
         {
           title: "Level 1 exhibit walkthrough",
@@ -430,15 +462,16 @@ export const caseStudies: CaseStudy[] = [
         },
       ],
       heroPrototypes: [
-        { label: "Hero prototype 1", image: heroPrototypeOne },
-        { label: "Hero prototype 2", image: heroPrototypeTwo },
-        { label: "Hero prototype 3", image: heroPrototypeThree },
+        { label: "Hero study 1", image: heroPrototypeOne },
+        { label: "Hero study 2", image: heroPrototypeTwo },
+        { label: "Hero study 3", image: heroPrototypeThree },
       ],
       informationArchitecture: {
         sitemap: siteMap,
-        workflow: appWorkflow,
+        workflow: appWorkflowHighFidelity,
+        lowFidelityWorkflow: appWorkflowLowFidelity,
         sitemapCaption: "The sitemap maps the website structure and visitor progression through the two levels, including exhibit tasks, error-clearing success states, and the final large-screen interaction after all ten errors are cleared.",
-        workflowCaption: "The app workflow maps navigation through the app screens and buttons, eventually returning the visitor to the homepage.",
+        workflowCaption: "The app flow moves from level selection through component tasks and error resolution to a final reward and return route.",
       },
       lowFidelity: [
         { label: "Home", image: lowfiHome },
@@ -452,24 +485,27 @@ export const caseStudies: CaseStudy[] = [
         { label: "Ticketing", image: highfiTicketing },
       ],
       highFidelityOverview: highfiAnnotatedWireframes,
+      appScreens: [
+        { label: "Home", image: appHome, caption: "Choose an exhibition level and begin the visitor journey." },
+        { label: "Inner Exhibits", image: appInnerExhibits, caption: "Browse the computer components in the exhibit." },
+        { label: "Part Purpose", image: appPartPurpose, caption: "Read a component explanation and continue to its task." },
+        { label: "Error & Action", image: appErrorAction, caption: "Review a connection issue and mark the task complete." },
+        { label: "Error Cleared", image: appErrorCleared, caption: "See success feedback and continue to the next exhibit or home." },
+      ],
+      appPrototypeUrl: "https://www.figma.com/proto/MXZSaTgxYdbJRaziCjln3g/Lofi-App-Workflows?node-id=2016-634&p=f&t=uVh9PqQITv8WUQMs-0&scaling=scale-down&content-scaling=fixed&page-id=2016%3A491&starting-point-node-id=2016%3A492",
+      prototypeUrl: "https://www.figma.com/proto/t3MZYquDVy7xxaB4GkjV9K/Ticketing-Wireframe?node-id=4014-177&t=X8gdLTDJQVWOzoGJ-1&scaling=scale-down&content-scaling=fixed&page-id=0%3A1&starting-point-node-id=4014%3A177",
+      wayfinding: [
+        { label: "Elevator sign", image: elevatorSign, caption: "Environmental sign mockup showing how exhibit information continues vertically into the museum." },
+        { label: "Corner sign", image: cornerSign, caption: "Directional corner signage that helps visitors recognize the exhibit as they approach a turning point." },
+        { label: "Exhibit poster", image: exhibitPoster, caption: "Exhibit poster presenting the experience and drawing visitors into the physical environment." },
+        { label: "Lit exhibit sign", image: litExhibitSign, caption: "Illuminated museum-environment mockup for the exhibit identity and destination." },
+        { label: "Outdoor A-frame sign", image: outdoorAFrame, caption: "Outdoor A-frame wayfinding mockup connecting passersby to the exhibition." },
+        { label: "Overhang sign", image: overhangSign, caption: "Overhead museum sign mockup supporting recognition from a distance." },
+        { label: "Poster on steps", image: posterOnSteps, caption: "Photorealistic placement study showing promotion and orientation within the museum approach." },
+      ],
     },
-    chapters: [
-      { title: "Overview & concept", body: TBA },
-      { title: "Concept moodboard", assets: [{ label: "Moodboard", src: conceptMoodboard }] },
-      { title: "Low-fidelity wireframes", assets: [
-        { label: "Lo-fi annotated wireframes", src: lofiAnnotatedWireframes },
-        { label: "Lo-fi about screen" },
-      ] },
-      { title: "High-fidelity wireframes", assets: [{ label: "Hi-fi home screen" }] },
-      { title: "App workflow", assets: [
-        { label: "Walkthrough level 1", src: walkthroughLevel1 },
-        { label: "Walkthrough level 2", src: walkthroughLevel2 },
-        { label: "App workflow", src: appWorkflow },
-      ] },
-      { title: "Sitemap & information architecture", assets: [{ label: "Sitemap", src: siteMap }] },
-      { title: "Research & planning artifacts", body: TBA },
-    ],
-    reflection: `${TBA} — final concept, key decisions, and what I learned.`,
+    chapters: [],
+    reflection: "Creating the website and app prototypes helped me see how the branding worked across different platforms. Testing the app on an actual phone was particularly useful, as it highlighted issues with sizing, colour, and layout that weren't as noticeable during the initial design stages. I used these observations to make further refinements and improve the overall experience.",
   },
   {
     slug: "hands-free-recipe-navigator",
