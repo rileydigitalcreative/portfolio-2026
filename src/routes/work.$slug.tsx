@@ -696,7 +696,8 @@ function StepInsideCaseStudy({ p, data }: { p: CaseStudy; data: StepInsideSectio
                 label={`${screen.label} app wireframe`}
                 src={screen.image}
                 caption={screen.caption}
-                imageClassName="mx-auto h-72 w-full rounded-lg border bg-card object-contain"
+                imageClassName="mx-auto h-96 w-full rounded-lg border bg-card object-contain xl:h-[27rem]"
+                captionClassName="mt-3 min-h-[4.5rem] text-sm leading-relaxed text-muted-foreground"
               />
             ))}
           </div>
@@ -873,8 +874,8 @@ function StepInsideCaseStudy({ p, data }: { p: CaseStudy; data: StepInsideSectio
                 label={`${interaction.screen} app interaction`}
                 src={data.appScreens.find((screen) => screen.label === interaction.screen)?.image}
                 caption={interaction.caption}
-                imageClassName="mx-auto h-64 w-full rounded-lg border bg-card object-contain"
-                captionClassName="mt-3 min-h-12 text-sm leading-relaxed text-muted-foreground"
+                imageClassName="mx-auto h-96 w-full rounded-lg border bg-card object-contain xl:h-[27rem]"
+                captionClassName="mt-3 min-h-[4.5rem] text-sm leading-relaxed text-muted-foreground"
               />
               <h3 className="font-display mt-4 min-h-14 text-xl leading-tight">{interaction.title}</h3>
             </article>
