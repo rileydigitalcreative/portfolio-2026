@@ -917,21 +917,47 @@ function StepInsideCaseStudy({ p, data }: { p: CaseStudy; data: StepInsideSectio
           </div>
         </div>
         <div className="mt-10 border-t pt-6">
-          <span className="eyebrow text-rose">C · Design development</span>
-          <div className="mt-4 grid gap-6 md:grid-cols-2">
-            {data.designDevelopment.map((item) => (
-              <article key={item.title} className="border-t pt-4">
-                <h3 className="font-display text-xl">{item.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-charcoal">{item.description}</p>
+          <span className="eyebrow text-rose">C · Wireframe Iterations & User Testing</span>
+          <h3 className="font-display mt-3 text-2xl md:text-3xl">Design decisions informed by testing</h3>
+          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-charcoal">{data.userTesting.introduction}</p>
+          <div className="mt-6 grid gap-8 xl:grid-cols-2">
+            {data.wireframeIterations.map((iteration) => (
+              <article key={iteration.title} className="min-w-0 border-t pt-4">
+                <h4 className="font-display text-xl">{iteration.title}</h4>
+                <ArtifactImage
+                  label={iteration.title}
+                  src={iteration.image}
+                  caption={iteration.caption}
+                  imageClassName="mt-4 h-auto w-full rounded-lg border bg-card object-contain"
+                  captionClassName="mt-3 text-sm leading-relaxed text-muted-foreground"
+                />
               </article>
             ))}
           </div>
-        </div>
-        <div className="mt-10 border-t pt-6">
-          <span className="eyebrow text-rose">D · Reflection</span>
-          <div className="mt-3 max-w-3xl leading-relaxed text-charcoal">
-            <h3 className="font-display text-xl">{data.reflectionTitle}</h3>
-            {p.reflection.split("\n\n").map((paragraph, index) => <p key={index}>{paragraph}</p>)}
+          <div className="mt-8 border-t pt-6">
+            <h4 className="font-display text-xl">What testing revealed</h4>
+            <div className="mt-4 grid gap-6 md:grid-cols-3">
+              {data.userTesting.findings.map((finding) => (
+                <article key={finding.title} className="border-t pt-4">
+                  <h5 className="font-display text-lg">{finding.title}</h5>
+                  <p className="mt-2 text-sm leading-relaxed text-charcoal">{finding.description}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+          <div className="mt-8 flex flex-col gap-5 border-t pt-6 md:flex-row md:items-start md:justify-between">
+            <div className="max-w-3xl">
+              <h4 className="font-display text-xl">From findings to decisions</h4>
+              <p className="mt-2 text-sm leading-relaxed text-charcoal">{data.userTesting.designResponse}</p>
+            </div>
+            <a
+              href={data.userTesting.documentUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="eyebrow inline-flex min-h-11 shrink-0 items-center justify-center rounded-full bg-foreground px-6 py-3 text-background transition-colors hover:bg-rose focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+            >
+              View Full User Testing Document (PDF) ↗
+            </a>
           </div>
         </div>
       </StepSection>

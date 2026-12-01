@@ -127,6 +127,9 @@ import appInnerExhibits from "@/assets/case-studies/step-inside-a-computer/app w
 import appPartPurpose from "@/assets/case-studies/step-inside-a-computer/app wireframes/Part Purpose.png";
 import appErrorAction from "@/assets/case-studies/step-inside-a-computer/app wireframes/Error & Action.png";
 import appErrorCleared from "@/assets/case-studies/step-inside-a-computer/app wireframes/Error Cleared.png";
+import iterationOne from "@/assets/case-studies/step-inside-a-computer/iterations/iteration1.png";
+import iterationTwo from "@/assets/case-studies/step-inside-a-computer/iterations/iteration2.png";
+import userTestingDocument from "@/assets/case-studies/step-inside-a-computer/iterations/User Test Doc.pdf?url";
 import recipeMockupOne from "@/assets/case-studies/hands-free-recipe/Mockup1.png";
 import recipeMockupTwo from "@/assets/case-studies/hands-free-recipe/Mockup2.png";
 import recipeInstructionsInterface from "@/assets/case-studies/hands-free-recipe/recipe-instructions-interface.png";
@@ -195,8 +198,13 @@ export type StepInsideSection = {
   };
   concepts: Concept[];
   conceptComparison: string;
-  designDevelopment: { title: string; description: string }[];
-  reflectionTitle: string;
+  wireframeIterations: { title: string; image: string; caption: string }[];
+  userTesting: {
+    introduction: string;
+    findings: { title: string; description: string }[];
+    designResponse: string;
+    documentUrl: string;
+  };
   walkthroughs: { title: string; image: string; caption: string }[];
   aiExplorations: { platform: string; image?: string; evaluation: string }[];
   heroPrototypes: { label: string; image?: string; caption?: string }[];
@@ -401,17 +409,37 @@ export const caseStudies: CaseStudy[] = [
         },
       ],
       conceptComparison: "The moodboards contrast a dark, futuristic direction with a vibrant retro alternative.",
-      designDevelopment: [
+      wireframeIterations: [
         {
-          title: "Exploring the Concepts",
-          description: "The design process began with two contrasting visual concepts. After comparing both directions, I selected the one that best suited the exhibition and developed it into the foundation for the wider project.",
+          title: "Iteration 1 · Motherboard exhibit",
+          image: iterationOne,
+          caption: "The annotated motherboard flow flags Level 1 legibility, clarifies that connections happen in the physical exhibit, and makes the completion action explicit.",
         },
         {
-          title: "Developing the Visual Identity",
-          description: "I experimented with colour, typography, and layout to create a consistent visual identity across the exhibition, website, and mobile app. I refined spacing, alignment, and element placement until the experience felt cohesive and intentional.",
+          title: "Iteration 2 · Final reward",
+          image: iterationTwo,
+          caption: "The expanded reward flow notes clearer task purpose and next-step navigation, plus feedback and spacing refinements for later screens.",
         },
       ],
-      reflectionTitle: "Prototyping and Refinement",
+      userTesting: {
+        introduction: "Three participants worked through four app tasks: navigating an inner exhibit; finding the keyboard exhibit and final reward; checking progress; and finding answers through search or chat.",
+        findings: [
+          {
+            title: "Navigation and task clarity",
+            description: "Participants were unsure whether component connections were handled in the app or at the physical exhibit, and some found the level structure and post-error route confusing.",
+          },
+          {
+            title: "Progress and controls",
+            description: "The progress display jumped from 30% to 80% without more exhibits being completed. Search did not navigate, Control Center options gave no feedback, and some controls needed repeated clicks.",
+          },
+          {
+            title: "Readability and comprehension",
+            description: "Feedback flagged small, low-contrast Level 1 text, technical wording and an unclear screen graphic. Participants also noted awkward success-page spacing and misaligned keyboard keys.",
+          },
+        ],
+        designResponse: "The annotated iterations show an explicit “Mark Complete” action and call for clearer physical-task guidance, simpler screen-purpose copy, and a more predictable next step after an error. The testing notes also record follow-ups for progress accuracy, text contrast, and interactive controls; they do not confirm every recommendation as implemented.",
+        documentUrl: userTestingDocument,
+      },
       walkthroughs: [
         {
           title: "Level 1 exhibit walkthrough",
@@ -505,7 +533,7 @@ export const caseStudies: CaseStudy[] = [
       ],
     },
     chapters: [],
-    reflection: "Creating the website and app prototypes helped me see how the branding worked across different platforms. Testing the app on an actual phone was particularly useful, as it highlighted issues with sizing, colour, and layout that weren't as noticeable during the initial design stages. I used these observations to make further refinements and improve the overall experience.",
+    reflection: "",
   },
   {
     slug: "hands-free-recipe-navigator",
